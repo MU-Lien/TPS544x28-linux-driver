@@ -298,21 +298,61 @@ functions wherever applicable.
 
 ### 9.2 Device Identification
 
-The driver shall support the following device names:
+The driver shall support the following devices:
 
-- tps544b28
-- tps544a28
-- tps544628
+- TPS544B28
+- TPS544A28
+- TPS544628
 
-Device identification may use the following commands:
+#### 9.2.1 Model Identification
 
-- MFR_ID
-- MFR_MODEL
-- IC_DEVICE_ID
-- IC_DEVICE_REV
+The driver shall use MFR_MODEL (0x9A) to identify
+the connected device during probe.
 
-The exact identification values and block lengths
-shall be verified for each supported device.
+MFR_MODEL shall be accessed using an SMBus Block
+Read transaction.
+
+| Device | Command | Model ID | Block Length |
+|---|---|---|---|
+| TPS544B28 | 0x9A | 0x544B2800 | 4 |
+| TPS544A28 | 0x9A | 0x544A2800 | 4 |
+| TPS544628 | 0x9A | 0x54462800 | 4 |
+
+#### 9.2.2 Device Detection Flow
+
+1. Check SMBus adapter functionality.
+2. Read MFR_MODEL (0x9A).
+3. Validate the returned block length.
+4. Compare the returned model identifier.
+5. Select the corresponding device configuration.
+6. Initialize device-specific capabilities.
+7. Register the device with the Linux PMBus core.
+
+#### 9.2.3 Device-Specific Configuration
+
+Each supported device shall have its own capability
+definition where necessary, including:
+
+- Supported PMBus commands
+- Output current rating
+- Overcurrent protection limits
+- Register access permissions
+- Writable register ranges
+- Telemetry data formats
+- NVM configuration
+
+Common functionality shall be shared across all
+TPS544x28 family devices.
+
+#### 9.2.4 Error Handling
+
+- Propagate SMBus communication errors.
+- Reject invalid block lengths.
+- Return -ENODEV for unsupported model identifiers.
+- Do not perform configuration writes during
+  device identification.
+
+The exact model identifiers and block lengths shall be verified for each supported device.
 
 ### 9.3 Read Operations
 
