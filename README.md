@@ -58,7 +58,7 @@ The examples below document the interface, not approved hardware test settings. 
 
 | Attribute (relative to H) | Command | Unit | Access |
 |---|---|---|---|
-| in1_input | 0x8B | mV | R |
+| in0_input | 0x8B | mV | R |
 | curr1_input | 0x8C | mA | R |
 | temp1_input | 0x8D | millidegrees Celsius | R |
 | curr1_crit | 0x46 | mA | RW |
